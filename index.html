@@ -154,6 +154,41 @@
   }
   .fisilti.gor { opacity: .95; }
 
+  /* HACKLENDİN yazıları */
+  .hack {
+    position: fixed; z-index: 14; pointer-events: none;
+    color: #ff2020; font-size: clamp(2rem, 13vw, 6.5rem);
+    letter-spacing: .04em; white-space: nowrap;
+    -webkit-text-stroke: 2px #000;
+    text-shadow: 4px 4px 0 #000, 0 0 30px rgba(255,0,0,.95);
+    transform: translate(-50%, -50%) rotate(var(--don, 0deg));
+    opacity: 0;
+    animation: hackCik .22s steps(3) forwards, hackSalla .28s steps(2) infinite .22s;
+  }
+  .hack::before, .hack::after {
+    content: attr(data-yazi);
+    position: absolute; inset: 0;
+    -webkit-text-stroke: 0; text-shadow: none;
+    mix-blend-mode: screen;
+  }
+  .hack::before { color: #00f0ff; animation: hackDilim1 .5s steps(1) infinite; }
+  .hack::after  { color: #ff0040; animation: hackDilim2 .4s steps(1) infinite; }
+  @keyframes hackCik {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--don)) scale(3); }
+    100% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--don)) scale(1); }
+  }
+  @keyframes hackSalla {
+    0% { margin-left: 0; } 50% { margin-left: 6px; } 100% { margin-left: -5px; }
+  }
+  @keyframes hackDilim1 {
+    0% { clip-path: inset(0 0 55% 0); transform: translateX(-7px); }
+    50% { clip-path: inset(50% 0 5% 0); transform: translateX(9px); }
+  }
+  @keyframes hackDilim2 {
+    0% { clip-path: inset(60% 0 8% 0); transform: translateX(8px); }
+    50% { clip-path: inset(5% 0 60% 0); transform: translateX(-8px); }
+  }
+
   /* --- Foto + yazı kutusu: glitchli sallanma --- */
   .kutu {
     position: relative;
@@ -388,6 +423,21 @@
         })();
         setTimeout(titre, 1500 + Math.random() * 3500);
       })();
+
+      // HACKLENDİN yazıları: 4 adet, aralarla beliren kalıcı glitch yazılar
+      const hackSoz = "HACKLENDİN";
+      for (let n = 0; n < 4; n++) {
+        setTimeout(() => {
+          const h = document.createElement("div");
+          h.className = "hack";
+          h.dataset.yazi = hackSoz;
+          h.textContent = hackSoz;
+          h.style.left = (14 + Math.random() * 72) + "%";
+          h.style.top = (12 + Math.random() * 74) + "%";
+          h.style.setProperty("--don", (Math.random() * 24 - 12).toFixed(1) + "deg");
+          document.body.appendChild(h);
+        }, 250 + n * 550);
+      }
 
       // bir anlık beliren yazılar
       const fisilti = document.getElementById("fisilti");
