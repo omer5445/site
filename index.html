@@ -277,6 +277,16 @@
   .ipucu.gizli { display: none; }
   @keyframes yanson { 50% { opacity: .2; } }
 
+  /* KAPAT düğmesi: köşede sönük, kolayca farkedilmez */
+  .kapat-btn {
+    position: fixed; top: 10px; right: 10px; z-index: 20;
+    padding: .45em .8em; border: 1px solid rgba(255,255,255,.35); border-radius: 10px;
+    background: rgba(0,0,0,.55); color: rgba(255,255,255,.75);
+    font: 700 .95rem system-ui, sans-serif; letter-spacing: .08em;
+    cursor: pointer; opacity: .55;
+  }
+  .kapat-btn:active { opacity: 1; }
+
   @media (prefers-reduced-motion: reduce) {
     .fon, .sis, .tarama::after, .kutu, .indir, .kutu img.kopya, .yazi, .yazi::before, .yazi::after { animation-duration: 6s; }
   }
@@ -321,6 +331,7 @@
     <div class="karartma" id="karartma"></div>
     <div class="fisilti" id="fisilti"></div>
     <div class="ipucu gizli" id="ipucu">DOKUN ▶</div>
+    <button class="kapat-btn" id="kapat" type="button">KAPAT ✕</button>
   </main>
   <div class="flas" id="flas"></div>
 
@@ -365,6 +376,15 @@
       korkuBaslat();
     });
     virus.addEventListener("click", baslat);
+
+    // KAPAT: her şeyi durdurur, tam ekrandan çıkar ve menüye döner
+    document.getElementById("kapat").addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.pause();
+      audio.currentTime = 0;
+      document.exitFullscreen?.().catch(()=>{});
+      location.reload();
+    });
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && caliyor && audio.paused) audio.play().catch(()=>{});
