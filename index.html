@@ -416,31 +416,37 @@
         setTimeout(titre, 1500 + Math.random() * 3500);
       })();
 
-      // HACKLENDİN: ekranda sekerek dolanan tek yazı (you-dvd tarzı)
-      const h = document.createElement("div");
-      h.className = "hack";
-      h.dataset.yazi = "HACKLENDİN";
-      h.textContent = "HACKLENDİN";
-      document.body.appendChild(h);
-      let hx = innerWidth * .2, hy = innerHeight * .3, hvx = 3.2, hvy = 2.4, hackAcili = false;
-      (function hackIt() {
-        const w = h.offsetWidth, ht = h.offsetHeight;
-        hx += hvx; hy += hvy;
-        if (hx <= 0) { hx = 0; hvx = Math.abs(hvx); hackAcili = true; }
-        if (hx + w >= innerWidth) { hx = innerWidth - w; hvx = -Math.abs(hvx); hackAcili = true; }
-        if (hy <= 0) { hy = 0; hvy = Math.abs(hvy); hackAcili = true; }
-        if (hy + ht >= innerHeight) { hy = innerHeight - ht; hvy = -Math.abs(hvy); hackAcili = true; }
-        // her sekiste hız ve renk değişir (you are an idiot tarzı)
-        if (hackAcili) {
-          hackAcili = false;
-          hvx = (Math.random() * 2 + 2.4) * (hvx < 0 ? -1 : 1);
-          hvy = (Math.random() * 2 + 2.0) * (hvy < 0 ? -1 : 1);
-          const renkler = ["#ff2020", "#39ff8a", "#ffea00", "#00f0ff", "#ff00c8", "#ffffff"];
-          h.style.color = renkler[Math.random() * renkler.length | 0];
-        }
-        h.style.transform = `translate(${hx}px, ${hy}px)`;
-        requestAnimationFrame(hackIt);
-      })();
+      // HACKLENDİN: ekranda sekerek dolanan 3 yazı (you-dvd tarzı)
+      const renkler = ["#ff2020", "#39ff8a", "#ffea00", "#00f0ff", "#ff00c8", "#ffffff"];
+      for (let n = 0; n < 3; n++) {
+        const h = document.createElement("div");
+        h.className = "hack";
+        h.dataset.yazi = "HACKLENDİN";
+        h.textContent = "HACKLENDİN";
+        h.style.color = renkler[n];
+        document.body.appendChild(h);
+        let hx = innerWidth * (.15 + n * .25), hy = innerHeight * (.15 + n * .25);
+        let hvx = (n % 2 ? -1 : 1) * (2.6 + Math.random() * 1.6);
+        let hvy = (n % 2 ? 1 : -1) * (2.2 + Math.random() * 1.6);
+        let hackAcili = false;
+        (function hackIt() {
+          const w = h.offsetWidth, ht = h.offsetHeight;
+          hx += hvx; hy += hvy;
+          if (hx <= 0) { hx = 0; hvx = Math.abs(hvx); hackAcili = true; }
+          if (hx + w >= innerWidth) { hx = innerWidth - w; hvx = -Math.abs(hvx); hackAcili = true; }
+          if (hy <= 0) { hy = 0; hvy = Math.abs(hvy); hackAcili = true; }
+          if (hy + ht >= innerHeight) { hy = innerHeight - ht; hvy = -Math.abs(hvy); hackAcili = true; }
+          // her sekiste hız ve renk değişir (you are an idiot tarzı)
+          if (hackAcili) {
+            hackAcili = false;
+            hvx = (Math.random() * 2 + 2.4) * (hvx < 0 ? -1 : 1);
+            hvy = (Math.random() * 2 + 2.0) * (hvy < 0 ? -1 : 1);
+            h.style.color = renkler[Math.random() * renkler.length | 0];
+          }
+          h.style.transform = `translate(${hx}px, ${hy}px)`;
+          requestAnimationFrame(hackIt);
+        })();
+      }
 
       // bir anlık beliren yazılar
       const fisilti = document.getElementById("fisilti");
