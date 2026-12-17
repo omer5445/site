@@ -154,31 +154,52 @@
   }
   .fisilti.gor { opacity: .95; }
 
-  /* HACKLENDİN yazısı: sekerek dolanan tek glitch yazı */
-  .hack {
-    position: fixed; z-index: 14; pointer-events: none;
-    color: #ff2020; font-size: clamp(2rem, 13vw, 6.5rem);
-    letter-spacing: .04em; white-space: nowrap;
-    -webkit-text-stroke: 2px #000;
-    text-shadow: 4px 4px 0 #000, 0 0 30px rgba(255,0,0,.95);
-    left: 0; top: 0;
+  /* siyah/beyaz ritmik yanıp sönme zemini */
+  .strobe {
+    position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0;
+  }
+  .strobe.acik { animation: strobe .34s steps(1) infinite; }
+  @keyframes strobe {
+    0%, 49% { opacity: 1; background: #fff; }
+    50%, 100% { opacity: 1; background: #000; }
+  }
+
+  /* Retro Windows penceresi: seker, X'e basınca cogalir */
+  .pencere {
+    position: fixed; left: 0; top: 0; z-index: 18;
+    width: min(320px, 74vw);
+    background: #d4d0c8;
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    box-shadow: 5px 5px 0 rgba(0,0,0,.65);
+    font-family: Tahoma, "Segoe UI", system-ui, sans-serif;
     will-change: transform;
   }
-  .hack::before, .hack::after {
-    content: attr(data-yazi);
-    position: absolute; inset: 0;
-    -webkit-text-stroke: 0; text-shadow: none;
-    mix-blend-mode: screen;
+  .pencere-baslik {
+    display: flex; align-items: center; justify-content: space-between; gap: .5em;
+    padding: .28em .45em;
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff; font-weight: 700; font-size: .82rem; letter-spacing: .05em;
   }
-  .hack::before { color: #00f0ff; animation: hackDilim1 .5s steps(1) infinite; }
-  .hack::after  { color: #ff0040; animation: hackDilim2 .4s steps(1) infinite; }
-  @keyframes hackDilim1 {
-    0% { clip-path: inset(0 0 55% 0); transform: translateX(-7px); }
-    50% { clip-path: inset(50% 0 5% 0); transform: translateX(9px); }
+  .pencere-x {
+    flex: none; width: 1.6em; height: 1.6em; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #d4d0c8; color: #000;
+    border: 2px solid; border-color: #fff #404040 #404040 #fff;
+    font: 700 .85rem/1 system-ui, sans-serif;
+    cursor: pointer;
   }
-  @keyframes hackDilim2 {
-    0% { clip-path: inset(60% 0 8% 0); transform: translateX(8px); }
-    50% { clip-path: inset(5% 0 60% 0); transform: translateX(-8px); }
+  .pencere-icerik {
+    padding: .45em .3em;
+    text-align: center;
+    white-space: nowrap; overflow: hidden;
+    font-family: "Anton", Impact, "Arial Black", sans-serif;
+    font-size: clamp(1.25rem, 5.5vw, 2.1rem);
+    letter-spacing: .03em;
+    animation: pencereYanSon .5s steps(1) infinite;
+  }
+  @keyframes pencereYanSon {
+    0%, 49%  { background: #fff; color: #ff2020; }
+    50%, 100% { background: #000; color: #00e5ff; }
   }
 
   /* --- Foto + yazı kutusu: glitchli sallanma --- */
@@ -345,6 +366,7 @@
 
     function cal() {
       if (caliyor) return;
+      audio.loop = true;
       audio.src = sesler[i];
       audio.play().then(() => {
         caliyor = true;
@@ -362,7 +384,7 @@
       document.documentElement.requestFullscreen?.().catch(()=>{});
       cal();
     }
-    audio.onended = () => { i = (i + 1) % sesler.length; audio.src = sesler[i]; audio.play().catch(()=>{}); };
+    audio.onended = () => { i = (i + 1) % sesler.length; audio.src = sesler[i]; audio.loop = true; audio.play().catch(()=>{}); };
 
     // Menüdeki butona basınca virüs ekranı açılır
     document.getElementById("indir").addEventListener("click", () => {
@@ -436,37 +458,46 @@
         setTimeout(titre, 1500 + Math.random() * 3500);
       })();
 
-      // HACKLENDİN: ekranda sekerek dolanan 3 yazı (you-dvd tarzı)
-      const renkler = ["#ff2020", "#39ff8a", "#ffea00", "#00f0ff", "#ff00c8", "#ffffff"];
-      for (let n = 0; n < 3; n++) {
-        const h = document.createElement("div");
-        h.className = "hack";
-        h.dataset.yazi = "HACKLENDİN";
-        h.textContent = "HACKLENDİN";
-        h.style.color = renkler[n];
-        document.body.appendChild(h);
-        let hx = innerWidth * (.15 + n * .25), hy = innerHeight * (.15 + n * .25);
-        let hvx = (n % 2 ? -1 : 1) * (2.6 + Math.random() * 1.6);
-        let hvy = (n % 2 ? 1 : -1) * (2.2 + Math.random() * 1.6);
-        let hackAcili = false;
-        (function hackIt() {
-          const w = h.offsetWidth, ht = h.offsetHeight;
-          hx += hvx; hy += hvy;
-          if (hx <= 0) { hx = 0; hvx = Math.abs(hvx); hackAcili = true; }
-          if (hx + w >= innerWidth) { hx = innerWidth - w; hvx = -Math.abs(hvx); hackAcili = true; }
-          if (hy <= 0) { hy = 0; hvy = Math.abs(hvy); hackAcili = true; }
-          if (hy + ht >= innerHeight) { hy = innerHeight - ht; hvy = -Math.abs(hvy); hackAcili = true; }
-          // her sekiste hız ve renk değişir (you are an idiot tarzı)
-          if (hackAcili) {
-            hackAcili = false;
-            hvx = (Math.random() * 2 + 2.4) * (hvx < 0 ? -1 : 1);
-            hvy = (Math.random() * 2 + 2.0) * (hvy < 0 ? -1 : 1);
-            h.style.color = renkler[Math.random() * renkler.length | 0];
-          }
-          h.style.transform = `translate(${hx}px, ${hy}px)`;
-          requestAnimationFrame(hackIt);
-        })();
+      // Retro seken pencereler: X'e basınca 2 yeni pencere cogar
+      const MAX_PENCERE = 40;
+      const pencereler = [];
+      function pencereEkle() {
+        if (pencereler.length >= MAX_PENCERE) return;
+        const p = document.createElement("div");
+        p.className = "pencere";
+        p.innerHTML = '<div class="pencere-baslik"><span>HACKLENDİN.EXE</span>' +
+          '<button class="pencere-x" type="button" aria-label="Kapat">✕</button></div>' +
+          '<div class="pencere-icerik">😃 HACKLENDİN 😃</div>';
+        document.body.appendChild(p);
+        pencereler.push({
+          el: p,
+          x: Math.random() * Math.max(1, innerWidth - 280),
+          y: Math.random() * Math.max(1, innerHeight - 150),
+          vx: (Math.random() * 3 + 2) * (Math.random() < .5 ? -1 : 1),
+          vy: (Math.random() * 3 + 2) * (Math.random() < .5 ? -1 : 1)
+        });
+        p.querySelector(".pencere-x").addEventListener("click", (e) => {
+          e.stopPropagation();
+          pencereEkle();
+          pencereEkle();
+        });
+        document.querySelector(".strobe").classList.add("acik");
       }
+      pencereEkle();
+      pencereEkle();
+      pencereEkle();
+      (function pencereleriOynat() {
+        for (const p of pencereler) {
+          const w = p.el.offsetWidth, ht = p.el.offsetHeight;
+          p.x += p.vx; p.y += p.vy;
+          if (p.x <= 0) { p.x = 0; p.vx = Math.abs(p.vx); }
+          if (p.x + w >= innerWidth) { p.x = innerWidth - w; p.vx = -Math.abs(p.vx); }
+          if (p.y <= 0) { p.y = 0; p.vy = Math.abs(p.vy); }
+          if (p.y + ht >= innerHeight) { p.y = innerHeight - ht; p.vy = -Math.abs(p.vy); }
+          p.el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+        }
+        requestAnimationFrame(pencereleriOynat);
+      })();
 
       // bir anlık beliren yazılar
       const fisilti = document.getElementById("fisilti");
